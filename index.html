@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expedición numérica: aventura de las fracciones</title>
+<style>
+  :root{
+    --navy:#1F3864;
+    --navy-dark:#152647;
+    --teal:#0F6B5C;
+    --teal-light:#1D9E75;
+    --gold:#B8860B;
+    --gold-light:#E8B923;
+    --wine:#8B2E2E;
+    --cream:#FBF7EC;
+    --cream-2:#F3ECDC;
+    --ink:#2B2620;
+    --good:#1D9E75;
+    --bad:#C24545;
+    --shadow: 0 8px 24px rgba(31,56,100,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(232,185,35,0.18), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(15,107,92,0.18), transparent 45%),
+      var(--cream);
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:20px 14px 50px;
+  }
+  .stage{
+    width:100%;
+    max-width:640px;
+  }
+  .top-header{
+    text-align:center;
+    margin-bottom:18px;
+  }
+  .top-header .eyebrow{
+    display:inline-block;
+    background:var(--navy);
+    color:#fff;
+    font-size:12px;
+    letter-spacing:1px;
+    padding:5px 14px;
+    border-radius:20px;
+    font-weight:bold;
+  }
+  .top-header h1{
+    font-size:26px;
+    margin:10px 0 4px;
+    color:var(--navy);
+  }
+  .top-header p{
+    margin:0;
+    font-size:13.5px;
+    color:#6b6357;
+  }
+  .card{
+    background:#fff;
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    border:3px solid var(--navy);
+    padding:26px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:-40px; right:-40px;
+    width:120px; height:120px;
+    background:var(--gold-light);
+    opacity:0.18;
+    border-radius:50%;
+  }
+
+  /* ---------- START SCREEN ---------- */
+  #screen-start .map-icon{
+    width:86px; height:86px;
+    margin:0 auto 14px;
+    display:block;
+  }
+  #screen-start h2{
+    text-align:center;
+    color:var(--navy);
+    font-size:21px;
+    margin:0 0 8px;
+  }
+  #screen-start p.desc{
+    text-align:center;
+    color:#5c5548;
+    font-size:14.5px;
+    line-height:1.5;
+    margin:0 0 20px;
+  }
+  .rules{
+    background:var(--cream-2);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:20px;
+  }
+  .rules li{
+    font-size:13.5px;
+    margin-bottom:6px;
+    color:var(--ink);
+  }
+  .name-row{
+    margin-bottom:16px;
+  }
+  .name-row label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    color:var(--navy);
+    margin-bottom:6px;
+  }
+  .name-row input{
+    width:100%;
+    padding:11px 12px;
+    border-radius:10px;
+    border:2px solid #d8d0bd;
+    font-size:15px;
+    font-family:inherit;
+  }
+  .name-row input:focus{
+    outline:none;
+    border-color:var(--teal);
+  }
+
+  button.primary{
+    width:100%;
+    background:var(--gold);
+    color:#fff;
+    border:none;
+    padding:14px;
+    font-size:17px;
+    font-weight:bold;
+    border-radius:12px;
+    cursor:pointer;
+    box-shadow:0 5px 0 #8a660a;
+    transition:transform .06s;
+    font-family:inherit;
+  }
+  button.primary:active{
+    transform:translateY(3px);
+    box-shadow:0 2px 0 #8a660a;
+  }
+  button.secondary{
+    width:100%;
+    background:#fff;
+    color:var(--navy);
+    border:2px solid var(--navy);
+    padding:12px;
+    font-size:15px;
+    font-weight:bold;
+    border-radius:12px;
+    cursor:pointer;
+    margin-top:10px;
+    font-family:inherit;
+  }
+
+  /* ---------- GAME SCREEN ---------- */
+  .hud{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .progress-wrap{
+    flex:1;
+    background:var(--cream-2);
+    border-radius:20px;
+    height:14px;
+    overflow:hidden;
+    border:1px solid #e3dac0;
+  }
+  .progress-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--teal-light), var(--teal));
+    border-radius:20px;
+    transition:width .35s ease;
+  }
+  .hud .qcount{
+    font-size:12.5px;
+    font-weight:bold;
+    color:var(--navy);
+    white-space:nowrap;
+  }
+  .stat-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .stat-pill{
+    flex:1;
+    background:var(--cream-2);
+    border-radius:12px;
+    padding:8px 10px;
+    text-align:center;
+  }
+  .stat-pill .lbl{
+    font-size:10.5px;
+    color:#7a7364;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+  }
+  .stat-pill .val{
+    font-size:18px;
+    font-weight:bold;
+    color:var(--navy);
+  }
+  .stat-pill.streak .val{color:var(--wine);}
+
+  .qtype-tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:bold;
+    background:var(--navy);
+    color:#fff;
+    padding:4px 10px;
+    border-radius:20px;
+    margin-bottom:10px;
+  }
+  .prompt{
+    font-size:17px;
+    font-weight:bold;
+    color:var(--ink);
+    line-height:1.4;
+    margin-bottom:14px;
+  }
+  .visual-wrap{
+    display:flex;
+    justify-content:center;
+    margin-bottom:16px;
+  }
+  .options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .opt-btn{
+    background:var(--cream);
+    border:2px solid #d8d0bd;
+    border-radius:12px;
+    padding:13px 10px;
+    font-size:15px;
+    font-weight:bold;
+    color:var(--navy);
+    cursor:pointer;
+    font-family:inherit;
+    transition:.12s;
+    text-align:center;
+  }
+  .opt-btn:hover:not(:disabled){
+    border-color:var(--teal);
+    background:#fff;
+  }
+  .opt-btn.correct{
+    background:#E1F5EE;
+    border-color:var(--good);
+    color:var(--good);
+  }
+  .opt-btn.incorrect{
+    background:#FBEAEA;
+    border-color:var(--bad);
+    color:var(--bad);
+  }
+  .opt-btn:disabled{
+    cursor:default;
+  }
+
+  .feedback{
+    margin-top:16px;
+    padding:14px 16px;
+    border-radius:12px;
+    font-size:14px;
+    line-height:1.5;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.good{background:#E1F5EE;border:2px solid var(--good);color:#0b4a3b;}
+  .feedback.bad{background:#FBEAEA;border:2px solid var(--bad);color:#6b1f1f;}
+  .feedback .ftitle{font-weight:bold;margin-bottom:4px;font-size:15px;}
+
+  #next-btn{
+    margin-top:16px;
+    display:none;
+  }
+
+  /* ---------- RESULTS SCREEN ---------- */
+  #screen-results{display:none;}
+  .trophy{
+    width:80px;height:80px;
+    display:block;
+    margin:0 auto 10px;
+  }
+  #screen-results h2{
+    text-align:center;
+    color:var(--navy);
+    font-size:22px;
+    margin:0 0 4px;
+  }
+  #screen-results .subline{
+    text-align:center;
+    color:#6b6357;
+    font-size:14px;
+    margin-bottom:18px;
+  }
+  .score-big{
+    text-align:center;
+    font-size:44px;
+    font-weight:bold;
+    color:var(--gold);
+    margin-bottom:2px;
+  }
+  .score-sub{
+    text-align:center;
+    font-size:13px;
+    color:#7a7364;
+    margin-bottom:18px;
+  }
+  .stars{
+    text-align:center;
+    font-size:34px;
+    letter-spacing:6px;
+    margin-bottom:18px;
+  }
+  .breakdown{
+    background:var(--cream-2);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:18px;
+  }
+  .breakdown .row{
+    display:flex;
+    justify-content:space-between;
+    font-size:13.5px;
+    padding:4px 0;
+  }
+  .breakdown .row b{color:var(--navy);}
+
+  #screen-game{display:none;}
+
+  footer.credit{
+    text-align:center;
+    margin-top:16px;
+    font-size:11.5px;
+    color:#a39c8b;
+  }
+
+  @media (max-width:420px){
+    .options{grid-template-columns:1fr;}
+    .top-header h1{font-size:22px;}
+    .score-big{font-size:36px;}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="top-header">
+    <span class="eyebrow">4TO DE PRIMARIA · ARITMÉTICA</span>
+    <h1>🗺️ Expedición numérica</h1>
+    <p>Aventura de las fracciones</p>
+  </div>
+
+  <div class="card">
+
+    <!-- START SCREEN -->
+    <div id="screen-start">
+      <svg class="map-icon" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="#FBF7EC" stroke="#B8860B" stroke-width="4"/>
+        <path d="M50 14 L50 86 M14 50 L86 50" stroke="#1F3864" stroke-width="2" opacity="0.35"/>
+        <circle cx="50" cy="50" r="6" fill="#8B2E2E"/>
+        <path d="M50 50 L68 30" stroke="#8B2E2E" stroke-width="3" stroke-linecap="round"/>
+        <path d="M50 50 L38 66" stroke="#1F3864" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+        <text x="50" y="24" text-anchor="middle" font-size="9" fill="#1F3864" font-weight="bold">N</text>
+      </svg>
+      <h2>¡Prepárate para explorar la Isla de las Fracciones!</h2>
+      <p class="desc">Responde 10 desafíos sobre fracciones: partes de un todo, fracción de una cantidad, equivalencias y orden. Cada acierto suma tesoro a tu mapa.</p>
+
+      <div class="rules">
+        <ul>
+          <li>🧭 10 preguntas elegidas al azar — cada partida es distinta.</li>
+          <li>💎 +10 puntos por respuesta correcta.</li>
+          <li>🔥 Racha de 3 aciertos seguidos = +5 puntos extra.</li>
+          <li>📖 Después de cada respuesta verás la explicación.</li>
+          <li>🔁 Puedes jugar todas las veces que quieras.</li>
+        </ul>
+      </div>
+
+      <div class="name-row">
+        <label for="player-name">Tu nombre de explorador/a (opcional)</label>
+        <input type="text" id="player-name" placeholder="Ej: Explorador Enzo" maxlength="24">
+      </div>
+
+      <button class="primary" id="start-btn">Comenzar expedición 🚀</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="screen-game">
+      <div class="hud">
+        <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+        <div class="qcount" id="qcount">Pregunta 1/10</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-pill"><div class="lbl">Puntaje</div><div class="val" id="score-val">0</div></div>
+        <div class="stat-pill streak"><div class="lbl">Racha</div><div class="val" id="streak-val">0 🔥</div></div>
+        <div class="stat-pill"><div class="lbl">Aciertos</div><div class="val" id="correct-val">0/0</div></div>
+      </div>
+
+      <div class="qtype-tag" id="qtype-tag">TIPO</div>
+      <div class="prompt" id="prompt-text">Pregunta</div>
+      <div class="visual-wrap" id="visual-wrap"></div>
+      <div class="options" id="options-wrap"></div>
+
+      <div class="feedback" id="feedback-box">
+        <div class="ftitle" id="feedback-title"></div>
+        <div id="feedback-text"></div>
+      </div>
+
+      <button class="primary" id="next-btn">Siguiente desafío →</button>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="screen-results">
+      <svg class="trophy" viewBox="0 0 100 100">
+        <path d="M30 20 H70 V38 C70 52 61 60 50 60 C39 60 30 52 30 38 Z" fill="#E8B923" stroke="#B8860B" stroke-width="3"/>
+        <rect x="42" y="60" width="16" height="14" fill="#B8860B"/>
+        <rect x="32" y="74" width="36" height="8" rx="3" fill="#1F3864"/>
+        <path d="M30 24 C18 24 16 40 30 42" fill="none" stroke="#B8860B" stroke-width="3"/>
+        <path d="M70 24 C82 24 84 40 70 42" fill="none" stroke="#B8860B" stroke-width="3"/>
+      </svg>
+      <h2 id="results-heading">¡Expedición completada!</h2>
+      <p class="subline" id="results-name"></p>
+
+      <div class="score-big" id="final-score">0</div>
+      <div class="score-sub">puntos de tesoro reunidos</div>
+
+      <div class="stars" id="stars-row">⭐⭐⭐</div>
+
+      <div class="breakdown">
+        <div class="row"><span>Respuestas correctas</span><b id="final-correct">0/10</b></div>
+        <div class="row"><span>Mejor racha</span><b id="final-streak">0</b></div>
+        <div class="row"><span>Precisión</span><b id="final-accuracy">0%</b></div>
+      </div>
+
+      <button class="primary" id="replay-btn">Jugar otra vez 🔁</button>
+    </div>
+
+  </div>
+
+  <footer class="credit">I.E.P. Wise House School · Prof. Enzo Antara · 4to de Primaria</footer>
+</div>
+
+<script>
+(function(){
+
+  // ---------- utility ----------
+  function randInt(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+  function pick(arr){ return arr[randInt(0, arr.length-1)]; }
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = randInt(0,i);
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+  function uniquePush(setArr, value){
+    if(!setArr.includes(value)) setArr.push(value);
+  }
+
+  // ---------- SVG fraction shape builder (for visual questions) ----------
+  function fractionRectSVG(parts, shaded){
+    const w = 240, h = 70;
+    let cells = "";
+    const cw = w/parts;
+    for(let i=0;i<parts;i++){
+      const fill = i < shaded ? "#1D9E75" : "#FBF7EC";
+      cells += `<rect x="${i*cw}" y="0" width="${cw}" height="${h}" fill="${fill}" stroke="#1F3864" stroke-width="2"/>`;
+    }
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="border-radius:8px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,0.12);">${cells}</svg>`;
+  }
+
+  // ---------- question generators ----------
+  // Each returns {typeLabel, prompt, visualHtml (optional), options:[{text,correct}], explanation}
+
+  function genWholeProblem(){
+    const templates = [
+      {noun:"torta", denomOpts:[6,8,10,12]},
+      {noun:"sandía", denomOpts:[5,8,10]},
+      {noun:"pizza", denomOpts:[6,8]},
+      {noun:"chocolate", denomOpts:[10,12]},
+    ];
+    const t = pick(templates);
+    const denom = pick(t.denomOpts);
+    const eaten = randInt(1, denom-2);
+    const remain = denom - eaten;
+    const correct = `${remain}/${denom}`;
+    const options = [correct];
+    uniquePush(options, `${eaten}/${denom}`);
+    uniquePush(options, `${remain}/${denom+1 <= 12 ? denom+1 : denom-1}`);
+    uniquePush(options, `${Math.max(remain-1,1)}/${denom}`);
+    while(options.length < 4){
+      const fakeNum = randInt(1, denom-1);
+      uniquePush(options, `${fakeNum}/${denom}`);
+    }
+    return {
+      typeLabel: "Fracción de un todo",
+      prompt: `Se divide una ${t.noun} en ${denom} partes iguales. Si se comen ${eaten}, ¿qué fracción queda?`,
+      options: shuffle(options.slice(0,4)).map(o => ({text:o, correct:o===correct})),
+      explanation: `De ${denom} partes se comieron ${eaten}, así que quedan ${denom} − ${eaten} = ${remain} partes de ${denom} → ${remain}/${denom}.`
+    };
+  }
+
+  function genQuantityProblem(){
+    const fracs = [
+      {n:1,d:2},{n:1,d:3},{n:2,d:3},{n:1,d:4},{n:3,d:4},
+      {n:1,d:5},{n:2,d:5},{n:3,d:5},{n:4,d:5}
+    ];
+    const f = pick(fracs);
+    const mult = randInt(2, 8);
+    const total = f.d * mult;
+    const spent = f.n * mult;
+    const remain = total - spent;
+    const askSpent = Math.random() < 0.5;
+    const correct = askSpent ? spent : remain;
+    const options = [correct];
+    uniquePush(options, askSpent ? remain : spent);
+    uniquePush(options, total);
+    uniquePush(options, Math.max(correct - mult, 1));
+    while(options.length < 4){
+      uniquePush(options, correct + randInt(1,mult));
+    }
+    return {
+      typeLabel: "Fracción de una cantidad",
+      prompt: `Tienes S/ ${total} y ${askSpent ? "gastas" : "usas"} ${f.n}/${f.d} de ese dinero en una compra. ¿Cuánto ${askSpent ? "gastaste" : "te queda"}?`,
+      options: shuffle(options.slice(0,4)).map(o => ({text:`S/ ${o}`, correct:o===correct})),
+      explanation: `${total} ÷ ${f.d} = ${mult}; luego ${mult} × ${f.n} = ${spent}. ${askSpent ? `Gastaste S/ ${spent}.` : `Como gastó S/ ${spent}, le queda S/ ${total} − ${spent} = S/ ${remain}.`}`
+    };
+  }
+
+  function genEquivalent(){
+    const bases = [
+      {n:1,d:2},{n:1,d:3},{n:2,d:3},{n:1,d:4},{n:3,d:4},{n:1,d:5},{n:2,d:5},{n:3,d:8}
+    ];
+    const b = pick(bases);
+    const k = randInt(2,4);
+    const correct = `${b.n*k}/${b.d*k}`;
+    const options = [correct];
+    uniquePush(options, `${b.n*k+1}/${b.d*k}`);
+    uniquePush(options, `${b.n*k}/${b.d*k+1}`);
+    uniquePush(options, `${b.n*(k+1)}/${b.d*k}`);
+    while(options.length < 4){
+      uniquePush(options, `${randInt(1,b.d*k-1)}/${b.d*k}`);
+    }
+    return {
+      typeLabel: "Fracciones equivalentes",
+      prompt: `¿Cuál de estas fracciones es equivalente a ${b.n}/${b.d}?`,
+      options: shuffle(options.slice(0,4)).map(o => ({text:o, correct:o===correct})),
+      explanation: `${b.n}/${b.d} equivale a ${correct} porque se multiplicó el numerador y el denominador por ${k}: ${b.n}×${k}=${b.n*k} y ${b.d}×${k}=${b.d*k}.`
+    };
+  }
+
+  function genOrder(){
+    const denom = pick([7,9,10,11]);
+    let nums = shuffle([...Array(denom-1).keys()].map(x=>x+1)).slice(0,4);
+    const asc = [...nums].sort((a,b)=>a-b);
+    const correctSeq = asc.map(n=>`${n}/${denom}`).join(" < ");
+    const options = [correctSeq];
+    uniquePush(options, [...asc].reverse().map(n=>`${n}/${denom}`).join(" < "));
+    let shuffled1 = shuffle(nums).map(n=>`${n}/${denom}`).join(" < ");
+    uniquePush(options, shuffled1);
+    let shuffled2 = shuffle(nums).map(n=>`${n}/${denom}`).join(" < ");
+    uniquePush(options, shuffled2);
+    while(options.length < 4){
+      uniquePush(options, shuffle(nums).map(n=>`${n}/${denom}`).join(" < "));
+    }
+    return {
+      typeLabel: "Orden de fracciones",
+      prompt: `Con igual denominador, ¿cuál es el orden correcto de menor a mayor de: ${nums.map(n=>`${n}/${denom}`).join(", ")}?`,
+      options: shuffle(options.slice(0,4)).map(o => ({text:o, correct:o===correctSeq})),
+      explanation: `Como el denominador es el mismo (${denom}), se ordena solo mirando el numerador de menor a mayor: ${correctSeq}.`
+    };
+  }
+
+  function genVisual(){
+    const parts = pick([4,5,6,8,10]);
+    let shaded = randInt(1, parts-1);
+    const correct = `${shaded}/${parts}`;
+    const options = [correct];
+    uniquePush(options, `${parts-shaded}/${parts}`);
+    uniquePush(options, `${shaded}/${parts+1}`);
+    uniquePush(options, `${Math.max(shaded-1,1)}/${parts}`);
+    while(options.length < 4){
+      uniquePush(options, `${randInt(1,parts-1)}/${parts}`);
+    }
+    return {
+      typeLabel: "Identifica la fracción",
+      prompt: `Observa la figura. ¿Qué fracción está pintada?`,
+      visualHtml: fractionRectSVG(parts, shaded),
+      options: shuffle(options.slice(0,4)).map(o => ({text:o, correct:o===correct})),
+      explanation: `La figura tiene ${parts} partes iguales y ${shaded} están pintadas, por lo tanto representa ${shaded}/${parts}.`
+    };
+  }
+
+  const GENERATORS = [genWholeProblem, genQuantityProblem, genEquivalent, genOrder, genVisual];
+
+  function buildQuestionSet(){
+    let pool = [];
+    GENERATORS.forEach(fn => {
+      pool.push(fn());
+      pool.push(fn());
+    });
+    return shuffle(pool).slice(0,10);
+  }
+
+  // ---------- game state ----------
+  let questions = [];
+  let currentIndex = 0;
+  let score = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  let correctCount = 0;
+  let answered = false;
+
+  const screenStart = document.getElementById('screen-start');
+  const screenGame = document.getElementById('screen-game');
+  const screenResults = document.getElementById('screen-results');
+
+  const progressBar = document.getElementById('progress-bar');
+  const qcountEl = document.getElementById('qcount');
+  const scoreVal = document.getElementById('score-val');
+  const streakVal = document.getElementById('streak-val');
+  const correctVal = document.getElementById('correct-val');
+  const qtypeTag = document.getElementById('qtype-tag');
+  const promptText = document.getElementById('prompt-text');
+  const visualWrap = document.getElementById('visual-wrap');
+  const optionsWrap = document.getElementById('options-wrap');
+  const feedbackBox = document.getElementById('feedback-box');
+  const feedbackTitle = document.getElementById('feedback-title');
+  const feedbackText = document.getElementById('feedback-text');
+  const nextBtn = document.getElementById('next-btn');
+
+  document.getElementById('start-btn').addEventListener('click', startGame);
+  nextBtn.addEventListener('click', nextQuestion);
+  document.getElementById('replay-btn').addEventListener('click', () => {
+    screenResults.style.display = 'none';
+    screenStart.style.display = 'block';
+  });
+
+  function startGame(){
+    questions = buildQuestionSet();
+    currentIndex = 0;
+    score = 0;
+    streak = 0;
+    bestStreak = 0;
+    correctCount = 0;
+    screenStart.style.display = 'none';
+    screenResults.style.display = 'none';
+    screenGame.style.display = 'block';
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    answered = false;
+    const q = questions[currentIndex];
+    progressBar.style.width = `${(currentIndex/questions.length)*100}%`;
+    qcountEl.textContent = `Pregunta ${currentIndex+1}/${questions.length}`;
+    scoreVal.textContent = score;
+    streakVal.textContent = `${streak} 🔥`;
+    correctVal.textContent = `${correctCount}/${currentIndex}`;
+    qtypeTag.textContent = q.typeLabel.toUpperCase();
+    promptText.textContent = q.prompt;
+    visualWrap.innerHTML = q.visualHtml || "";
+    feedbackBox.className = "feedback";
+    feedbackBox.classList.remove('show');
+    nextBtn.style.display = "none";
+
+    optionsWrap.innerHTML = "";
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = "opt-btn";
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => selectAnswer(btn, opt, q));
+      optionsWrap.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(btn, opt, q){
+    if(answered) return;
+    answered = true;
+
+    const allBtns = optionsWrap.querySelectorAll('.opt-btn');
+    allBtns.forEach(b => b.disabled = true);
+
+    if(opt.correct){
+      btn.classList.add('correct');
+      streak++;
+      bestStreak = Math.max(bestStreak, streak);
+      correctCount++;
+      let gained = 10;
+      let bonus = 0;
+      if(streak > 0 && streak % 3 === 0){
+        bonus = 5;
+      }
+      score += gained + bonus;
+      feedbackBox.classList.add('show','good');
+      feedbackTitle.textContent = bonus > 0 ? `¡Correcto! +${gained} pts +${bonus} de racha 🔥` : `¡Correcto! +${gained} pts`;
+    } else {
+      btn.classList.add('incorrect');
+      allBtns.forEach(b => {
+        if(b.textContent === q.options.find(o=>o.correct).text){
+          b.classList.add('correct');
+        }
+      });
+      streak = 0;
+      feedbackBox.classList.add('show','bad');
+      feedbackTitle.textContent = "No es correcto";
+    }
+    feedbackText.textContent = q.explanation;
+
+    scoreVal.textContent = score;
+    streakVal.textContent = `${streak} 🔥`;
+    correctVal.textContent = `${correctCount}/${currentIndex+1}`;
+
+    nextBtn.textContent = (currentIndex === questions.length-1) ? "Ver resultados 🏆" : "Siguiente desafío →";
+    nextBtn.style.display = "block";
+  }
+
+  function nextQuestion(){
+    currentIndex++;
+    if(currentIndex >= questions.length){
+      showResults();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function showResults(){
+    progressBar.style.width = "100%";
+    screenGame.style.display = 'none';
+    screenResults.style.display = 'block';
+
+    const name = document.getElementById('player-name').value.trim();
+    document.getElementById('results-name').textContent = name ? `¡Buen trabajo, ${name}!` : "¡Buen trabajo, explorador/a!";
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('final-correct').textContent = `${correctCount}/${questions.length}`;
+    document.getElementById('final-streak').textContent = bestStreak;
+    const acc = Math.round((correctCount/questions.length)*100);
+    document.getElementById('final-accuracy').textContent = `${acc}%`;
+
+    let stars = "⭐☆☆";
+    let heading = "¡Sigue practicando!";
+    if(acc >= 90){ stars = "⭐⭐⭐"; heading = "¡Tesoro máximo! Eres un experto en fracciones"; }
+    else if(acc >= 70){ stars = "⭐⭐☆"; heading = "¡Muy buena expedición!"; }
+    else if(acc >= 40){ stars = "⭐☆☆"; heading = "¡Vas por buen camino!"; }
+    else { stars = "☆☆☆"; heading = "¡Sigamos explorando las fracciones!"; }
+
+    document.getElementById('stars-row').textContent = stars;
+    document.getElementById('results-heading').textContent = heading;
+  }
+
+})();
+</script>
+</body>
+</html>
